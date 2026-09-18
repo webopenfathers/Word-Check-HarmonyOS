@@ -84,7 +84,11 @@ struct LoginPage {
                 answeredCount: params.answeredCount,
                 timeUsed: params.timeUsed
               })
-              promptAction.showToast({ message: '打卡成功' })
+              try {
+                promptAction.showToast({ message: '打卡成功' })
+              } catch (error) {
+                // TODO: Implement error handling.
+              }
               // 通知
               emitter.emit({ eventId: 1 })
               // todo:跳转到打卡圈
@@ -113,7 +117,7 @@ struct LoginPage {
           .fontSize(20)
       }.margin({ top: 70 })
 
-      Text('Developed By Atguigu')
+      Text('Developed By Antigua')
         .fontSize(12)
         .fontColor('#546B9D')
         .margin(10)

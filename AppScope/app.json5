@@ -1,6 +1,6 @@
 {
   "app": {
-    "bundleName": "com.atguigu.wordcheck",
+    "bundleName": "com.word.press",
     "vendor": "example",
     "versionCode": 1000000,
     "versionName": "1.0.0",
