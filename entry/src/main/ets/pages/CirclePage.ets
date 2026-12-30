@@ -1,4 +1,5 @@
-import { PostInfo, PostType } from "../model/PostInfo"
+import { PostInfo } from "../model/PostInfo"
+import { PostDataSource } from "../model/PostDataSource"
 import { promptAction, router } from "@kit.ArkUI"
 import { StatItem } from "./PracticePage"
 import { convertMillisecondsToTime } from "../utils/DateUtil"
@@ -9,7 +10,7 @@ import { emitter } from "@kit.BasicServicesKit"
 
 @Component
 export struct CirclePage {
-  @State postInfoList: PostInfo[] = []
+  private postInfoList: PostDataSource = new PostDataSource()
   @StorageProp('token') @Watch('onTokenChange') token: string = ''
   // 避免 List 组件首次加载触发 onReachEnd 事件
   initLoad: boolean = false
@@ -21,16 +22,16 @@ export struct CirclePage {
   // 加载数据的逻辑
   async getPostInfoPage() {
     let response: AxiosResponse = await getAllPost(this.page, 10)
-    response.data.data.records.forEach((post: PostType) => this.postInfoList.push(new PostInfo(post)))
     this.total = response.data.data.total
     this.page++
     this.initLoad = true
+    this.postInfoList.append(response.data.data.records)
   }
 
   // 刷新页面的逻辑
   async refresh() {
     this.isLoading = true
-    this.postInfoList = []
+    this.postInfoList.clear()
     this.page = 1
     this.total = 0
     await this.getPostInfoPage()
@@ -56,7 +57,7 @@ export struct CirclePage {
       this.getPostInfoPage()
     } else {
       // token从有到无清除缓存
-      this.postInfoList = []
+      this.postInfoList.clear()
       this.total = 0
       this.page = 1
     }
@@ -131,17 +132,17 @@ export struct CirclePage {
   listBuilder() {
     Stack() {
       List({ scroller: this.scroller }) {
-        ForEach(this.postInfoList, (post: PostType) => {
+        LazyForEach(this.postInfoList, (post: PostInfo) => {
           ListItem() {
             PostItem({ post: post })
           }
-        })
+        }, (post: PostInfo, index: number) => index.toString() + '-' + post.id.toString())
       }.width('100%')
       .height('100%')
       .alignListItem(ListItemAlign.Center)
       .onReachEnd(() => {
         if (this.initLoad) {
-          if (this.postInfoList.length < this.total) {
+          if (this.postInfoList.totalCount() < this.total) {
             this.getPostInfoPage()
           } else {
             promptAction.showToast({ message: '没有更多数据了' })
